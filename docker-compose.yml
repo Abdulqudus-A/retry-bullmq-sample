@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  app:
+    build: .
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    command: npm run start
+    ports:
+      - "3000:3000"
+
+  dev:
+    build:
+      context: .
+      args:
+        NODE_ENV: development
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    command: sh -c "node wait-for-redis.js && npm run start:dev"
+    ports:
+      - "3000:3000"
